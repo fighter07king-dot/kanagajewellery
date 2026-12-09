@@ -1,0 +1,12 @@
+# HTTPS front door for the billing app (used by docker-compose.yml).
+# SHOP_HOST in .env is the address counters and phones open, e.g. 192.168.1.20 or billing.kanagajewellers.in
+#  - an IP address or a local name  -> Caddy makes its own certificate ("tls internal");
+#    install Caddy's root certificate once on each computer/phone (docs/HTTPS.md).
+#  - a real domain name             -> remove the "tls internal" line and Caddy gets a free
+#    Let's Encrypt certificate automatically.
+# Plain http:// on port 80 is redirected to https:// automatically.
+{$SHOP_HOST} {
+	tls internal
+	encode gzip
+	reverse_proxy app:3000
+}

@@ -1,0 +1,60 @@
+# One-command setup on the shop server:  docker compose up -d --build
+# Then open https://<SHOP_HOST> on every counter computer and phone (see docs/HTTPS.md).
+# Everything between the browsers and the server is encrypted (HTTPS via Caddy).
+# The app and the database are not reachable directly from the shop network.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kanaga_billing
+      POSTGRES_USER: kanaga
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kanaga -d kanaga_billing"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://kanaga:${DB_PASSWORD}@db:5432/kanaga_billing
+      SEAL_KEY: ${SEAL_KEY:?Set SEAL_KEY in .env}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      DB_TIMEZONE: Asia/Kolkata
+      AUTO_MIGRATE: "true"
+      PORT: 3000
+      # Encrypted connections only. Only Caddy (on the private Docker network) may say "this came over https".
+      FORCE_HTTPS: "true"
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: uniquelocal
+      BACKUP_PASSWORD: ${BACKUP_PASSWORD:?Set BACKUP_PASSWORD in .env}
+    # No "ports:" here on purpose – only Caddy can reach the app.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SHOP_HOST: ${SHOP_HOST:?Set SHOP_HOST in .env (the server IP or domain name)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

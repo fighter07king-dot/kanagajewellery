@@ -1,0 +1,35 @@
+{
+  "name": "kanaga-billing-server",
+  "version": "2.2.0",
+  "description": "Kanaga Jewellers billing \u2013 API server (NestJS + PostgreSQL)",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file=.env dist/main.js",
+    "start:prod": "node dist/main.js",
+    "dev": "nest start --watch --exec \"node --env-file=.env\"",
+    "db:migrate": "node --env-file=.env dist/db/migrate.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.13.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "typescript": "^5.6.0"
+  }
+}

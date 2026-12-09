@@ -1,0 +1,5 @@
+node_modules/
+dist/
+backups/
+*.log
+# server/.env is shipped for local setup; replace secrets before go-live

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database backups
+backups/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.dump.enc
+*.crt
+
+# Private keys
+*.pem
+*.key

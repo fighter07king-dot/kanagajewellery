@@ -1,0 +1,22 @@
+-- Optional extra protection (run once as the PostgreSQL superuser after the first start).
+-- The application already blocks edits with triggers. This additionally makes the
+-- application's own database login unable to disable triggers or change ownership.
+--
+-- 1. Create the tables with an owner account (e.g. "kanaga_owner") by running migrations as it.
+-- 2. Run the app as a separate login with only the rights below:
+
+-- CREATE ROLE kanaga_app LOGIN PASSWORD 'CHANGE_ME';
+-- GRANT CONNECT ON DATABASE kanaga_billing TO kanaga_app;
+-- GRANT USAGE ON SCHEMA public TO kanaga_app;
+-- GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA public TO kanaga_app;
+-- GRANT UPDATE ON settings, users, products, customers, estimates, cash_openings, doc_sequences,
+--                 daybook_entries, attendance, data_wipe_requests TO kanaga_app;
+-- GRANT UPDATE (seal) ON bills, vouchers TO kanaga_app;
+-- GRANT DELETE ON products, estimate_items TO kanaga_app;
+-- GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO kanaga_app;
+-- GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO kanaga_app;
+-- REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM kanaga_app;
+
+-- Delete-all-data (migration 007): fn_wipe_execute is SECURITY DEFINER, so it runs as the
+-- owner account that ran the migrations. The app login never needs TRUNCATE or ALTER rights;
+-- the function itself checks that every active admin approved.
